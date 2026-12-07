@@ -1,0 +1,133 @@
+/* Hazard, PPE and signs bench. The player's own styles are in workbench.css (unchanged). Same language as the welding lab:
+   charcoal / steel solids with a hairline edge; colour only where it means something -
+   amber = tap this (--primary) · green = right / safe · red = wrong, danger · yellow, blue, red, green = the sign colours. */
+#stage { --e-lit: #b9b4a8; --danger: #ff5a46; --safe: #5fd39a; --arc: #bcd8ff; --hot: #ff9a3c; }
+#stage > svg { overflow: visible; text-rendering: geometricPrecision; }
+.solid .f.round:not(.t) { stroke: none; }
+.solid .f { stroke: var(--e); stroke-width: .6px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.iso-line { fill: none; stroke: #565a61; stroke-width: .6px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.iso-line.faint { stroke: #2b2d31; }
+.grid { opacity: .55; }
+.sl-line { fill: none; stroke: #4d5158; stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; transition: stroke .5s; }
+.area-line { fill: none; stroke: #c9a227; stroke-width: 1.4px; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; opacity: .75; }
+
+/* focus: the zone of this step is lit, the rest steps back */
+.zone { transition: filter .6s var(--ease), opacity .7s ease; }
+svg[data-focus] .zone:not([data-lit]) { opacity: 0; pointer-events: none; }
+.zone[data-lit] { filter: brightness(1.12); }
+.haz { transition: opacity .6s; }
+svg[data-focus] .haz:not([data-lit]) { opacity: 0; }
+.zone[data-safe] .sl-line { stroke: var(--safe); stroke-opacity: .8; stroke-dasharray: none; }
+.haz[data-safe] { opacity: 0 !important; }
+.zone[data-hurt] { filter: brightness(1.15) drop-shadow(0 0 10px #ff4a3a); }
+
+/* hazards: grinding sparks, dust, noise; welding arc and rays; wet floor shimmer */
+.spark { fill: none; stroke: #ffc34d; stroke-width: 2.4px; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 11 150; stroke-dashoffset: 8; animation: spark 1s linear infinite; animation-delay: var(--d, 0s); }
+@keyframes spark { to { stroke-dashoffset: -150; } }
+.dust { fill: #d9d0bd; opacity: 0; animation: dust 2.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes dust { 0% { opacity: 0; transform: translate(0, 4px); } 40% { opacity: .75; } 100% { opacity: 0; transform: translate(10px, -16px); } }
+.wave { fill: none; stroke: #c9cdd4; stroke-width: 1.6px; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0; animation: wave 1.4s ease-out infinite; animation-delay: var(--d, 0s); }
+@keyframes wave { 0% { opacity: 0; } 30% { opacity: .75; } 100% { opacity: 0; } }
+.glow { animation: arcflick .22s steps(2) infinite; transform-box: fill-box; transform-origin: center; mix-blend-mode: screen; }
+@keyframes arcflick { 0% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } 100% { opacity: .75; transform: scale(.96); } }
+.burst { fill: #fff; filter: drop-shadow(0 0 5px #bcd8ff); }
+.ray { fill: none; stroke: var(--arc); stroke-width: 1.2px; stroke-linecap: round; opacity: .8; vector-effect: non-scaling-stroke; animation: ray .5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+@keyframes ray { from { opacity: .15; } to { opacity: .9; } }
+.seam { fill: none; stroke: #ff9a3c; stroke-width: 2px; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .9; }
+.cable { fill: none; stroke: #101113; stroke-width: 3px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.rod { fill: none; stroke: #9aa0a9; stroke-width: 2.4px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.puddle { stroke: #7fa8cc; stroke-width: .8px; vector-effect: non-scaling-stroke; }
+.shine { fill: none; stroke: #cfe6ff; stroke-width: 1.3px; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .55; }
+.ripple { fill: none; stroke: #cfe6ff; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0; animation: ripple 2.1s ease-out infinite; animation-delay: var(--d, 0s); transform-box: fill-box; transform-origin: center; }
+@keyframes ripple { 0% { opacity: .8; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+
+/* the machine area */
+.link { stroke: #aeb3bb; stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+.gap { opacity: .9; }
+.mark { opacity: 0; transition: opacity .35s; pointer-events: none; transform-box: fill-box; }
+.mark circle { fill: rgba(46, 158, 91, .28); stroke: var(--safe); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.mark path { fill: none; stroke: var(--safe); stroke-width: 3.2px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mark[data-on] { opacity: 1; }
+[data-power] .mach { filter: brightness(.55); }
+.lamp-on .f { transition: fill .3s; }
+[data-power] .lamp-on .f { fill: #3a1d1a !important; }
+.lever { transform-origin: 0 0; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
+.lever[data-down] { transform: rotate(180deg); }
+.pl { fill: #3bd17f; stroke: #0e0f10; stroke-width: .8px; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px #3bd17f); transition: fill .3s; }
+.pl[data-off] { fill: #5a2420; filter: none; }
+
+/* tappable parts */
+.pad { fill: transparent; stroke: none; pointer-events: all; }
+#stage [data-hit] { cursor: pointer; }
+#stage [data-glow] .pad { stroke: var(--primary); stroke-width: 1.4px; vector-effect: non-scaling-stroke; stroke-dasharray: 3 2; animation: padglow 1.6s ease-in-out infinite; }
+@keyframes padglow { 50% { stroke-opacity: .35; } }
+#stage [data-glow] { filter: drop-shadow(0 0 4px var(--primary)); }
+#stage [data-flash] { filter: drop-shadow(0 0 9px #ff4a3a) drop-shadow(0 0 2px #ff4a3a); animation: shake .5s ease-in-out 2; }
+@keyframes shake { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+.sg[data-done] .f { stroke: var(--safe); }
+.sg[data-done] { filter: drop-shadow(0 0 6px rgba(95, 211, 154, .55)); }
+@media (prefers-reduced-motion: reduce) { .spark, .dust, .wave, .glow, .ray, .ripple { animation: none; } .spark { stroke-dasharray: none; opacity: .6; } }
+
+/* depth: soft contact shadows, a pool of light on each plinth, glass, a dripping pipe */
+.contact { fill: #000; opacity: .55; filter: blur(5px); pointer-events: none; }
+.pool { mix-blend-mode: screen; pointer-events: none; }
+.shield { fill: rgba(170, 205, 255, .13); stroke: #9bbbe0; stroke-width: .8px; vector-effect: non-scaling-stroke; }
+.drip { fill: #8fb8de; opacity: 0; animation: drip 1.35s ease-in infinite; animation-delay: var(--d, 0s); }
+@keyframes drip { 0% { opacity: 0; transform: translateY(0); } 12% { opacity: .95; } 86% { opacity: .9; transform: translateY(78px); } 100% { opacity: 0; transform: translateY(82px); } }
+/* a found unsafe condition glows green on the part itself; the sign being asked about glows amber */
+.hz[data-found] { filter: drop-shadow(0 0 7px rgba(95, 211, 154, .85)); }
+.hz[data-found] .f { stroke: var(--safe); }
+.hz[data-found] .link { stroke: var(--safe); }
+.hz[data-found] .gap { fill: #1f3d2d; }
+.sg[data-pick] { filter: drop-shadow(0 0 8px var(--primary)) drop-shadow(0 0 2px var(--primary)); animation: glowpulse 1.6s ease-in-out infinite; }
+@keyframes glowpulse { 50% { filter: drop-shadow(0 0 13px var(--primary)) drop-shadow(0 0 3px var(--primary)); } }
+
+/* Living Textbook: drag and drop (2026-12-05) */
+.droprg { position: absolute; left: 0; top: 0; width: 11rem; height: 11rem; margin: -5.5rem 0 0 -5.5rem; border-radius: 50%; border: .3rem dashed var(--primary); background: oklch(0.836 0.112 74 / 10%); z-index: 2; pointer-events: none; display: grid; place-items: end center; animation: dropPulse 1.4s ease-in-out infinite; }
+.droprg[hidden] { display: none; }
+.droprg span { margin-bottom: -2.2rem; padding: .25rem .8rem; border-radius: 1rem; background: var(--primary); color: #1a1510; font-weight: 800; font-size: 1rem; white-space: nowrap; }
+.droprg.over { background: oklch(0.836 0.112 74 / 30%); border-style: solid; }
+.droprg.good { border-color: var(--right, #6fd39a); background: oklch(0.79 0.14 152 / 25%); }
+@keyframes dropPulse { 50% { box-shadow: 0 0 0 .9rem oklch(0.836 0.112 74 / 0%), 0 0 2.2rem .5rem oklch(0.836 0.112 74 / 45%); } }
+.choice.draggable .pick { cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
+.choice.draggable img { pointer-events: none; -webkit-user-drag: none; }
+.dragsrc { opacity: .3; }
+.dragghost { cursor: grabbing; filter: drop-shadow(0 .9rem .9rem rgb(0 0 0 / 55%)); border-radius: .85rem; background: #2a231b; }
+.dragghost.choice { border: 2px solid var(--primary); overflow: hidden; }
+.dragchip { flex: none; touch-action: none; cursor: grab; user-select: none; padding: .55rem .9rem; border-radius: .6rem; font-weight: 800; font-size: 1.05rem; color: #fff; border: 2px solid #fff; background: #d93a2b; animation: dropPulse 1.4s ease-in-out infinite; }
+.dragghost.dragchip { animation: none; }
+.dragcard { background: #2a231b; border: 2px solid var(--primary); border-radius: .85rem; overflow: hidden; }
+.dragcard img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.dragcard .dragwords { padding: .6rem .7rem; font-size: 1.05rem; line-height: 1.3; }
+#hint { flex-wrap: wrap; row-gap: .55rem; }
+#hint #hintText { flex: 1 1 calc(100% - 2rem); }
+#hint .dragchip { margin-left: 1.9rem; }
+
+/* Living Textbook: signs step - silhouette on the board, real signs as options */
+.sg.sil, .sg.sil[data-pick] { filter: grayscale(1) brightness(.85) opacity(.5); animation: none; }
+.pick .signpic { width: 5rem; height: 6.4rem; flex: none; overflow: visible; }
+.dragcard .signpic { width: 5.2rem; height: 6rem; display: block; margin: 0 auto; }
+
+/* Living Textbook: signs puzzle slot - hugs the asked sign, soft glow and corner brackets, no dashed circle */
+.droprg.slot { border: 0; border-radius: 1rem; background: oklch(0.836 0.112 74 / 9%); box-shadow: inset 0 0 0 1.5px oklch(0.836 0.112 74 / 45%), 0 0 1.6rem oklch(0.836 0.112 74 / 28%); place-items: start center; animation: slotPulse 1.8s ease-in-out infinite; transition: background .2s, box-shadow .2s; }
+.droprg.slot::before { content: ""; position: absolute; inset: -2px; border-radius: 1.05rem; pointer-events: none;
+  --c: var(--primary); --l: 1.5rem; --t: 4px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) top left / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) top right / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) bottom left / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) bottom right / var(--t) var(--l) no-repeat; }
+.droprg.slot span { margin: -2.1rem 0 0; font-size: .9rem; }
+.droprg.slot.over { background: oklch(0.836 0.112 74 / 24%); box-shadow: inset 0 0 0 2px var(--primary), 0 0 2.4rem oklch(0.836 0.112 74 / 55%); animation: none; }
+.droprg.slot.good { background: oklch(0.79 0.14 152 / 22%); box-shadow: inset 0 0 0 2px var(--right, #6fd39a), 0 0 2rem oklch(0.79 0.14 152 / 45%); animation: none; }
+.droprg.slot.good::before { --c: var(--right, #6fd39a); }
+@keyframes slotPulse { 50% { box-shadow: inset 0 0 0 1.5px oklch(0.836 0.112 74 / 70%), 0 0 2.4rem oklch(0.836 0.112 74 / 45%); } }
+
+/* drag-and-drop cue on the signs step */
+.dragtip { display: flex; align-items: center; gap: .6rem; margin: 0 0 .7rem; padding: .55rem .8rem; border-radius: .7rem; background: oklch(0.836 0.112 74 / 14%); color: var(--primary); font-weight: 700; font-size: .98rem; line-height: 1.3; }
+.dragtip svg { flex: none; width: 1.5rem; height: 1.5rem; }
+.choice.draggable .pick { position: relative; }
+.choice.draggable .pick::after { content: ""; position: absolute; right: .8rem; top: 50%; width: .9rem; height: 1.4rem; translate: 0 -50%; opacity: .55;
+  background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / .45rem .47rem; }
+.choice.demoing .pick { box-shadow: 0 0 0 3px var(--primary); }
+.dragdemo svg { width: 2.6rem; height: 2.6rem; margin: -.4rem 0 0 -.9rem; filter: drop-shadow(0 .3rem .4rem rgb(0 0 0 / 60%)); }
