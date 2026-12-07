@@ -1,0 +1,21 @@
+{
+ "episode": "e2",
+ "title": "Episode title",
+ "subtitle": "Module 2 - Module name",
+ "chapter": {"id": "iti-fitter-m2-name", "book": "Fitter - Module 2: Name", "class": "ITI", "subject": "Fitter", "number": 2, "story_world": "an ITI workshop in <place>"},
+ "concept": {"id": "c1", "title": "Concept title"},
+ "narration_files": ["narration_e2_locked.md", "narration_e2_beats.md"],
+ "audio_dir": "audio",
+ "title_image": "stills/title.png",
+ "cover_image": "visuals/panels/S1A_S1.png",
+ "screens": [
+  {"id": "e2.title", "type": "title", "audio_line": "e2.title.l1"},
+  {"id": "e2.s1", "type": "story", "role": "hook", "video": "output/story/e2.s1.mp4", "lines": ["e2.s1.l1", "e2.s1.l1b"]},
+  {"id": "e2.s2", "type": "motion", "role": "explain", "video": "video/e2_s2.mp4", "cues": "motion/cues_e2_s2.json"},
+  {"id": "e2.b1", "type": "beat", "video": "output/story/e2.b1.mp4", "lines": ["e2.b1.l1", "e2.b1.l1b", "e2.b1.l1c", "e2.b1.l1d"]},
+  {"id": "e2.s5", "type": "lab", "lab": "iti-m2-ep2-lab-folder", "title": "Lab title", "lines": "e2_s5_lab_"},
+  {"id": "e2.s7", "type": "mcq", "question_lines": ["e2.s7.l31", "e2.s7.l32"], "answer": 2, "image": "stills/s7_check.png",
+   "options": [{"text": "Option A text", "feedback_line": "e2.s7.optA"}, {"text": "Option B text", "feedback_line": "e2.s7.optB"}, {"text": "Option C text", "feedback_line": "e2.s7.optC"}, {"text": "Option D text", "feedback_line": "e2.s7.optD"}]},
+  {"id": "e2.s8", "type": "story", "role": "recap", "video": "output/story/e2.s8.mp4", "lines": ["e2.s8.l34", "e2.s8.l36b"]}
+ ]
+}

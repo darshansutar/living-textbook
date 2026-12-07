@@ -1,0 +1,9 @@
+{
+ "narration": "narration_e2_locked.md",
+ "voice": "kL06KYMvPY56NluIQ72m",
+ "names": {"Mallesh": "मल्लेश", "Raghu": "रघु", "Ravi": "रवि"},
+ "pronounce": {"Jamshedpur": "Jam-shed-pur"},
+ "skip": ["e2\\.s7\\.l33"],
+ "full_english": [],
+ "openers": {}
+}

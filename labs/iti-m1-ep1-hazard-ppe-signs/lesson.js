@@ -5,7 +5,7 @@ window.WORKBENCH = {
   "title": "Match the hazard and the sign",
   "kicker": "ITI · Fitter · Safety lab",
   "sub": "Choose the right protection for each hazard, sort the four safety signs, then make the drilling machine area safe.",
-  "guide": "Patil sir",
+  "guide": "Raghu",
   "guideRole": "Fitter trade instructor",
   "ui": {
    "back": "Back",
@@ -18,10 +18,10 @@ window.WORKBENCH = {
    "finish": "Finish",
    "listen": "Listen",
    "replay": "Hear again",
-   "showMe": "Show me",
+   "showMe": "Hint",
    "chapter": "The lab",
    "doneTag": "Done",
-   "notThat": "Not that one. {hint}.",
+   "notThat": "Not that one. Try again, or press Hint.",
    "chapters": "Steps",
    "readout": {
     "s1": "Hazard: flying dust · Loud noise",
@@ -215,184 +215,61 @@ window.WORKBENCH = {
       "view": "signs",
       "setup": [
        "readout:s4",
-       "zone:signs",
-       "pick:warning"
+       "zone:signs"
       ],
       "tasks": [
        {
-        "say": "A panel carries a warning of electric shock. Sort the four signs by shape and colour: prohibition, mandatory, warning and information.",
-        "choices": [
+        "say": "A panel carries a warning of electric shock. Drag each word onto the sign it names, by shape and colour: prohibition, mandatory, warning and information.",
+        "sort": [
          {
-          "text": "Warning",
-          "right": true,
+          "id": "mandatory",
+          "text": "Mandatory",
+          "hint": "Try Mandatory. A blue circle.",
+          "do": [
+           "label:mandatory",
+           "readout:s4b"
+          ],
           "say": ""
          },
          {
+          "id": "prohibition",
           "text": "Prohibition",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
+          "hint": "Try Prohibition. A red circle with a bar across it.",
           "do": [
-           "flash:sg-warning"
-          ]
+           "label:prohibition",
+           "readout:s4d"
+          ],
+          "say": ""
          },
          {
+          "id": "warning",
+          "text": "Warning",
+          "hint": "Try Warning. A yellow triangle.",
+          "do": [
+           "label:warning",
+           "readout:s4a"
+          ],
+          "say": ""
+         },
+         {
+          "id": "information",
           "text": "Information",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
+          "hint": "Try Information. A green square or oblong.",
           "do": [
-           "flash:sg-warning"
-          ]
-         },
-         {
-          "text": "Mandatory",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-warning"
-          ]
+           "label:information",
+           "readout:s4c"
+          ],
+          "say": ""
          }
         ],
-        "after": [
-         "label:warning",
-         "readout:s4a",
-         "pick:mandatory"
-        ],
+        "dragTip": "Drag each word onto the sign it names",
+        "wrong": "Not quite. Look at the shape and the colour of that sign.",
+        "ok": {
+         "do": [
+          "readout:s4d"
+         ]
+        },
         "chips": []
-       },
-       {
-        "say": "What kind of sign is this one?",
-        "choices": [
-         {
-          "text": "Mandatory",
-          "right": true,
-          "say": ""
-         },
-         {
-          "text": "Information",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-mandatory"
-          ]
-         },
-         {
-          "text": "Prohibition",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-mandatory"
-          ]
-         },
-         {
-          "text": "Warning",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-mandatory"
-          ]
-         }
-        ],
-        "after": [
-         "label:mandatory",
-         "readout:s4b",
-         "pick:information"
-        ],
-        "chips": [
-         {
-          "at": "sg-warning",
-          "text": "Warning"
-         }
-        ]
-       },
-       {
-        "say": "What kind of sign is this one?",
-        "choices": [
-         {
-          "text": "Information",
-          "right": true,
-          "say": ""
-         },
-         {
-          "text": "Mandatory",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-information"
-          ]
-         },
-         {
-          "text": "Warning",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-information"
-          ]
-         },
-         {
-          "text": "Prohibition",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-information"
-          ]
-         }
-        ],
-        "after": [
-         "label:information",
-         "readout:s4c",
-         "pick:prohibition"
-        ],
-        "chips": [
-         {
-          "at": "sg-warning",
-          "text": "Warning"
-         },
-         {
-          "at": "sg-mandatory",
-          "text": "Mandatory"
-         }
-        ]
-       },
-       {
-        "say": "What kind of sign is this one?",
-        "choices": [
-         {
-          "text": "Prohibition",
-          "right": true,
-          "say": ""
-         },
-         {
-          "text": "Warning",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-prohibition"
-          ]
-         },
-         {
-          "text": "Mandatory",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-prohibition"
-          ]
-         },
-         {
-          "text": "Information",
-          "say": "Not quite. Look at the shape and the colour of the highlighted sign.",
-          "do": [
-           "flash:sg-prohibition"
-          ]
-         }
-        ],
-        "after": [
-         "label:prohibition",
-         "readout:s4d",
-         "pick:off"
-        ],
-        "chips": [
-         {
-          "at": "sg-warning",
-          "text": "Warning"
-         },
-         {
-          "at": "sg-mandatory",
-          "text": "Mandatory"
-         },
-         {
-          "at": "sg-information",
-          "text": "Information"
-         }
-        ]
        },
        {
         "say": "Good. Prohibition is a red circle. Mandatory is a blue circle. Warning is a yellow triangle. Information is a green square or oblong.",
@@ -436,19 +313,19 @@ window.WORKBENCH = {
           "do": [
            "flash:work"
           ],
-          "say": "Not that one. Tap the machine part that has lost its guard."
+          "say": "Not that one. Try again, or press Hint."
          },
          "loose": {
           "do": [
            "flash:loose"
           ],
-          "say": "Not that one. Tap the machine part that has lost its guard."
+          "say": "Not that one. Try again, or press Hint."
          },
          "clutter": {
           "do": [
            "flash:clutter"
           ],
-          "say": "Not that one. Tap the machine part that has lost its guard."
+          "say": "Not that one. Try again, or press Hint."
          }
         },
         "ok": {
@@ -459,7 +336,7 @@ window.WORKBENCH = {
         }
        },
        {
-        "say": "Tap the workpiece that is not held down",
+        "say": "Find the next unsafe condition.",
         "tap": "work",
         "hint": "Tap the workpiece that is not held down",
         "chips": [
@@ -474,13 +351,13 @@ window.WORKBENCH = {
           "do": [
            "flash:loose"
           ],
-          "say": "Not that one. Tap the workpiece that is not held down."
+          "say": "Not that one. Try again, or press Hint."
          },
          "clutter": {
           "do": [
            "flash:clutter"
           ],
-          "say": "Not that one. Tap the workpiece that is not held down."
+          "say": "Not that one. Try again, or press Hint."
          }
         },
         "ok": {
@@ -491,7 +368,7 @@ window.WORKBENCH = {
         }
        },
        {
-        "say": "Tap the loose chain on the floor",
+        "say": "Find the next unsafe condition.",
         "tap": "loose",
         "hint": "Tap the loose chain on the floor",
         "chips": [
@@ -511,7 +388,7 @@ window.WORKBENCH = {
           "do": [
            "flash:clutter"
           ],
-          "say": "Not that one. Tap the loose chain on the floor."
+          "say": "Not that one. Try again, or press Hint."
          }
         },
         "ok": {
@@ -522,7 +399,7 @@ window.WORKBENCH = {
         }
        },
        {
-        "say": "Tap the tools and scrap on the floor",
+        "say": "Find the next unsafe condition.",
         "tap": "clutter",
         "hint": "Tap the tools and scrap on the floor",
         "chips": [
@@ -588,19 +465,19 @@ window.WORKBENCH = {
           "do": [
            "flash:sw-main"
           ],
-          "say": "Not that one. Tap the switch labelled for the drilling area."
+          "say": "Not that one. Try again, or press Hint."
          },
          "sw-lathe": {
           "do": [
            "flash:sw-lathe"
           ],
-          "say": "Not that one. Tap the switch labelled for the drilling area."
+          "say": "Not that one. Try again, or press Hint."
          },
          "sw-lights": {
           "do": [
            "flash:sw-lights"
           ],
-          "say": "Not that one. Tap the switch labelled for the drilling area."
+          "say": "Not that one. Try again, or press Hint."
          }
         },
         "ok": {

@@ -1,0 +1,150 @@
+{
+ "episode": "e1",
+ "title": "Work safely around machines",
+ "subtitle": "Module 1 - Safety Practice and Hand Tools",
+ "chapter": {
+  "id": "iti-fitter-m1-safety",
+  "book": "Fitter - Module 1: Safety Practice and Hand Tools",
+  "class": "ITI",
+  "subject": "Fitter",
+  "number": 1,
+  "story_world": "an ITI workshop in Jamshedpur"
+ },
+ "concept": {
+  "id": "c1",
+  "title": "Work Safely Around Machines"
+ },
+ "narration_files": [
+  "narration_e1_locked.md",
+  "narration_e1_beats_draft.md"
+ ],
+ "audio_dir": "audio",
+ "title_image": "stills/title.png",
+ "cover_image": "visuals/panels/S1A_S1.png",
+ "screens": [
+  {
+   "id": "e1.title",
+   "type": "title",
+   "audio_line": "e1.title.l1"
+  },
+  {
+   "id": "e1.s1",
+   "type": "story",
+   "role": "hook",
+   "video": "output/story_v2/e1.s1.mp4",
+   "lines": [
+    "e1.s1.l1",
+    "e1.s1.l1b",
+    "e1.s1.l1c",
+    "e1.s1.l2",
+    "e1.s1.l3"
+   ]
+  },
+  {
+   "id": "e1.s2",
+   "type": "motion",
+   "role": "explain",
+   "video": "video/e1_s2_draft10.mp4",
+   "cues": "motion/cues_v5.json"
+  },
+  {
+   "id": "e1.b1",
+   "type": "beat",
+   "video": "output/story_v2/e1.b1.mp4",
+   "lines": [
+    "e1.b1.l1",
+    "e1.b1.l1b",
+    "e1.b1.l1c",
+    "e1.b1.l1d"
+   ]
+  },
+  {
+   "id": "e1.s3",
+   "type": "motion",
+   "role": "explain",
+   "video": "video/e1_s3_draft6.mp4",
+   "cues": "motion_s3/cues_s3_v5.json"
+  },
+  {
+   "id": "e1.b2",
+   "type": "beat",
+   "video": "output/story_v2/e1.b2.mp4",
+   "lines": [
+    "e1.b2.l1",
+    "e1.b2.l1b",
+    "e1.b2.l1c",
+    "e1.b2.l1d"
+   ]
+  },
+  {
+   "id": "e1.s4",
+   "type": "motion",
+   "role": "explain",
+   "video": "video/e1_s4_draft3.mp4",
+   "cues": "motion_s4/cues_s4_v5.json"
+  },
+  {
+   "id": "e1.s5",
+   "type": "lab",
+   "lab": "iti-m1-ep1-hazard-ppe-signs",
+   "title": "Match the hazard and the sign",
+   "lines": "e1_s5_lab_"
+  },
+  {
+   "id": "e1.s6a",
+   "type": "motion",
+   "role": "explain",
+   "video": "video/e1_s6a_draft3.mp4",
+   "cues": "motion_s6a/cues_s6a_v5.json"
+  },
+  {
+   "id": "e1.s6b",
+   "type": "motion",
+   "role": "explain",
+   "video": "video/e1_s6b_draft3.mp4",
+   "cues": "motion_s6b/cues_s6b_v5.json"
+  },
+  {
+   "id": "e1.s7",
+   "type": "mcq",
+   "question_lines": [
+    "e1.s7.l31",
+    "e1.s7.l31b",
+    "e1.s7.l32"
+   ],
+   "answer": 2,
+   "image": "stills/s7_check.png",
+   "options": [
+    {
+     "text": "Touch Ravi to check him.",
+     "feedback_line": "e1.s7.optA"
+    },
+    {
+     "text": "Switch off an uncertain sub-main.",
+     "feedback_line": "e1.s7.optB"
+    },
+    {
+     "text": "Switch off the main switch.",
+     "feedback_line": "e1.s7.optC"
+    },
+    {
+     "text": "Start CPR straight away.",
+     "feedback_line": "e1.s7.optD"
+    }
+   ]
+  },
+  {
+   "id": "e1.s8",
+   "type": "story",
+   "role": "recap",
+   "video": "output/story_v2/e1.s8.mp4",
+   "lines": [
+    "e1.s8.l34",
+    "e1.s8.l34b",
+    "e1.s8.l35",
+    "e1.s8.l36",
+    "e1.s8.l36b"
+   ]
+  }
+ ]
+}

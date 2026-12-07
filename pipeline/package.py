@@ -10,7 +10,7 @@ Checks before packing:
   * chapter.json parses and has chapter/episodes/screens
   * every screen id is unique and every screen type is a known type
   * every media path referenced anywhere in chapter.json exists inside package/
-  * every vote / mcq has exactly one correct option and an answer index in range
+  * every vote / mcq has exactly one correct option (prediction and observation votes have none) and an answer index in range
   * every activity has a known mode (and simulator template); every reveal points at a vote
   * the player files match player/ in this repo (the player is never edited per chapter)
 
@@ -80,7 +80,7 @@ def validate(pkg):
                 reveals.append((sid, sc.get("vote")))
             if sc.get("type") in ("vote", "mcq"):
                 opts = sc.get("options", [])
-                if sc["type"] == "vote" and sum(1 for o in opts if o.get("correct")) != 1 and not sc.get("observation"):
+                if sc["type"] == "vote" and sum(1 for o in opts if o.get("correct")) != 1 and not sc.get("observation") and not sc.get("predict"):
                     errors.append(f"{sid}: vote needs exactly one correct option")
                 if sc["type"] == "mcq" and not (isinstance(sc.get("answer"), int) and 0 <= sc["answer"] < len(opts)):
                     errors.append(f"{sid}: mcq answer index out of range")
@@ -88,7 +88,8 @@ def validate(pkg):
     errors += [f"{sid}: reveal points at unknown vote {v}" for sid, v in reveals if v not in votes]
     media = set()
     walk_media(ch, media)
-    missing = sorted(m for m in media if not (pkg / m).exists())
+    # hosted labs (https://...) are online pages, not files in the package
+    missing = sorted(m for m in media if not m.startswith(("http://", "https://")) and not (pkg / m).exists())
     errors += [f"missing media: {m}" for m in missing]
     for f in ("index.html", "player.js", "player.css", "fonts/Rajdhani-600.woff2", "fonts/Rajdhani-700.woff2", "fonts/NotoSans-var.woff2"):
         if not (pkg / f).exists():

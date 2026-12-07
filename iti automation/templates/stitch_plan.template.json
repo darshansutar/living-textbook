@@ -1,0 +1,30 @@
+{
+ "fps": 25,
+ "audio_dir": "audio",
+ "clip_pattern": "renders/story_{clip}.mp4",
+ "out_dir": "output/story",
+ "screens": [
+  {
+   "screen": "e2.s1",
+   "lines": ["e2_s1_l1", "e2_s1_l1b", "e2_s1_l1c", "e2_s1_l2"],
+   "parts": [
+    ["S1A", 0.0, "+line:e2_s1_l1"],
+    ["S1A", 5.7, "+line:e2_s1_l1b"],
+    ["S1B", 0.0, 3.7],
+    ["S1B", 3.9, "rest"]
+   ],
+   "must_animate_end": true
+  },
+  {
+   "screen": "e2.b1",
+   "lines": ["e2_b1_l1", "e2_b1_l1b", "e2_b1_l1c", "e2_b1_l1d"],
+   "parts": [
+    ["BA", 0.0, 4.65],
+    ["BA", 4.95, 10.3],
+    ["BA", 10.6, 15.08],
+    ["BA_ext", 0.08, "rest"]
+   ],
+   "must_animate_end": true
+  }
+ ]
+}

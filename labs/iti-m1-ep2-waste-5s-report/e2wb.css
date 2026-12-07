@@ -1,0 +1,65 @@
+/* Ep2 workbench boards (waste bins, fitter's bench with shadow board, fire corner). Same language as m1.css: charcoal solids with a hairline edge,
+   colour only where it means something; the painted objects sit on the boards as upright pictures with a soft shadow. */
+.px { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .55)); pointer-events: none; }
+.slit { stroke: none; }
+.slotbox { fill: rgba(0, 0, 0, .22); stroke: #8a8f98; stroke-width: 1px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; transition: fill .4s, stroke .4s; }
+.slot .sil { opacity: .8; transition: opacity .5s; }
+.slot[data-filled] .sil { opacity: 0; }
+.slot .real { opacity: 0; transition: opacity .5s .55s; }
+.slot[data-filled] .real { opacity: 1; }
+.wallsh { stroke: rgba(255, 255, 255, .22); stroke-width: .8px; vector-effect: non-scaling-stroke; }
+.bit.tool[data-placed] { opacity: 0; transition: transform .8s cubic-bezier(.4, 0, .2, 1), opacity .2s .7s; }
+.slot[data-filled] .slotbox { stroke: var(--safe); stroke-dasharray: none; fill: rgba(95, 211, 154, .10); }
+.slotline { fill: none; stroke: #3e4147; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.bit { transform-box: fill-box; transform-origin: 50% 100%; }
+.bit.junk[data-gone] { transform: translate(var(--dx), var(--dy)) scale(.35); opacity: 0; transition: transform .85s cubic-bezier(.45, 0, .85, .55), opacity .3s .6s; }
+.bit.tool { transition: transform .8s cubic-bezier(.4, 0, .2, 1); }
+.bit.tool[data-placed] { transform: translate(var(--dx), var(--dy)) scale(.92); }
+.bit[data-pick] { filter: drop-shadow(0 0 9px var(--primary)) drop-shadow(0 0 2px var(--primary)); animation: glowpulse 1.6s ease-in-out infinite; }
+.bin { transition: filter .5s; }
+.bin[data-pick] { filter: drop-shadow(0 0 9px var(--primary)) drop-shadow(0 0 2px var(--primary)); animation: glowpulse 1.6s ease-in-out infinite; }
+.bin[data-got] { filter: drop-shadow(0 0 8px var(--safe)); }
+.witem { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.6) translateY(-26px); }
+.witem[data-show] { opacity: 1; transform: none; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), opacity .25s; }
+.witem[data-show][data-drop] { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; transition: transform .7s cubic-bezier(.45, 0, .85, .55), opacity .25s .5s; }
+.dirt { transition: opacity .6s; }
+.patch[data-clean] .dirt { opacity: 0; }
+.patch[data-clean] { pointer-events: none; }
+.cloth, .lens { opacity: 0; transform-box: view-box; pointer-events: none; }
+.vicep { transition: filter .5s; }
+.vicep[data-inspected] { filter: drop-shadow(0 0 8px var(--safe)); }
+.sheetok { opacity: 0; transition: opacity .3s; }
+.sheetg[data-done] .sheetok { opacity: 1; }
+.sheetg[data-done] .sheet { filter: drop-shadow(0 0 8px var(--safe)); }
+.tick { fill: none; stroke: var(--safe); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 30; stroke-dashoffset: 30; }
+.sheetg[data-done] .tick { animation: draw .5s ease-out forwards; animation-delay: var(--d, 0s); }
+.tick.big { stroke-width: 4px; }
+.who, .chk { opacity: 0; transform: translateY(-30px); transform-box: fill-box; }
+.who[data-on], .chk[data-on] { opacity: 1; transform: none; transition: transform .55s cubic-bezier(.3, 1.6, .5, 1), opacity .3s; }
+.chk .tick { stroke-dashoffset: 0; }
+.fglow { animation: fglow 1.4s ease-in-out infinite alternate; }
+@keyframes fglow { from { opacity: .55; } to { opacity: 1; } }
+.flamepic { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 1.1s ease-in-out infinite alternate; }
+@keyframes flick { 0% { transform: scale(1, 1) skewX(0deg); } 50% { transform: scale(1.04, 1.07) skewX(1.5deg); } 100% { transform: scale(.97, .95) skewX(-1.5deg); } }
+.smoke { fill: rgba(150, 150, 155, .35); filter: blur(5px); animation: smoke 3s ease-out infinite; animation-delay: var(--d, 0s); }
+@keyframes smoke { 0% { opacity: 0; transform: translateY(0) scale(.6); } 25% { opacity: .55; } 100% { opacity: 0; transform: translateY(-70px) scale(1.7); } }
+.phoneg .rg { fill: none; stroke: var(--primary); stroke-width: 3px; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0; }
+.phoneg[data-on] .rg { animation: ringp 1s ease-out infinite; animation-delay: var(--d, 0s); }
+.phoneg[data-on] .phonepic { animation: phshake .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes ringp { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes phshake { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.haz.fl { transition: opacity .6s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* answer cards: the whole picture shows, never cropped */
+#choices.pics .choice .pick img { object-fit: contain !important; padding: .5rem .6rem 0; background: oklch(0.2 0.006 260 / 55%); }
+
+/* drag-and-drop waste step: the hint spans the panel; six picture cards stay inside the screen */
+#choices.pics .dragtip { grid-column: 1 / -1; width: 100%; box-sizing: border-box; margin: 0 0 .2rem; padding: .35rem .7rem; font-size: .9rem; }
+#choices.pics .dragtip svg { width: 1.2rem; height: 1.2rem; }
+#choices.pics .choice .pick img { aspect-ratio: 16 / 9; }
+
+/* Living Textbook: hint and marker only when the learner presses Hint */
+#hintText:empty { display: none; }
+#hint { justify-content: flex-start; }
+.droprg.quiet { opacity: 0; }

@@ -1,0 +1,28 @@
+{
+ "episode": "e2",
+ "narration": "narration_e2_locked.md",
+ "scenes": [
+  {
+   "id": "s1",
+   "axis": "Raghu stands screen-left facing right, Mallesh screen-right facing left; machine behind them",
+   "beat": false,
+   "key_objects": ["cable"],
+   "clips": [
+    {
+     "id": "S1A",
+     "shots": [
+      {"id": "S1A_S1", "size": "establishing", "angle": "eye", "subject": "workshop bay with the drilling machine and trainees", "purpose": "show the place before the problem", "line": "e2_s1_l1", "camera": "static wide", "action": "Trainees work in the drilling bay", "start": 0, "end": 5, "refs": ["assets/env_bay_a.png"], "shows": []},
+      {"id": "S1A_S2", "size": "medium", "angle": "eye", "subject": "Ravi at the machine", "purpose": "move to the person who notices", "line": "e2_s1_l1b", "camera": "static medium", "action": "Ravi looks down at the cable", "start": 5, "end": 10, "refs": ["assets/char_ravi.png"], "shows": []}
+     ]
+    },
+    {
+     "id": "S1B",
+     "shots": [
+      {"id": "S1B_S1", "size": "close", "angle": "high", "subject": "the damaged cable on the floor", "purpose": "reveal the hazard before anyone speaks of it", "line": "e2_s1_l1c", "camera": "slow push-in close-up", "action": "Close view of the damaged cable patch", "start": 0, "end": 5, "refs": ["assets/props_cable.png"], "shows": ["cable"]},
+      {"id": "S1B_S2", "size": "medium_close", "angle": "eye", "subject": "Raghu looking at the cable", "purpose": "reaction of the instructor", "line": "e2_s1_l2", "camera": "static medium close-up", "action": "Raghu looks at the cable and nods", "start": 5, "end": 10, "refs": ["assets/char_raghu.png"], "shows": []}
+     ]
+    }
+   ]
+  }
+ ]
+}

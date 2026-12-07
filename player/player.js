@@ -54,7 +54,7 @@
     report_back: 'Next class we will ask', map: 'Chapter map', next_up: 'Next up', home: 'Chapter home',
     next_episode: 'Next episode', topic: 'Topic', recap_step: 'Recap',
     // labels of the fixed buttons in index.html (a translated chapter sets them in settings.ui)
-    menu: 'Menu', menu_home: 'Chapter home', menu_replay: 'Replay narration', menu_captions: 'Captions',
+    menu: 'Menu', menu_home: 'Chapter home', menu_replay: 'Replay narration', menu_captions: 'Captions', menu_mute: 'Mute sound', menu_unmute: 'Unmute sound',
     menu_map: 'Chapter map', menu_teacher: 'Teacher notes', menu_full: 'Full screen',
     // the four steps of a topic loop, named after the topic's flow (chapter.json screen `flow`)
     loops: {
@@ -70,7 +70,7 @@
     // the class's picks live only for this run: a refresh or a fresh start of an episode begins clean
     votes: {}, cards: {}, mcq: {},
     reached: store.get('reached', {}), mapShown: {},
-    captions: true, teacher: false, cleanup: [], tick: null
+    captions: true, muted: false, teacher: false, cleanup: [], tick: null
   };
   const stage = $('#stage'), screenEl = $('#screen'), capEl = $('#captions'), bar = $('#bar');
 
@@ -93,6 +93,7 @@
     S.view = null;
   }
   function trackMedia(el) {
+    if (S.muted) { el.dataset.was = el.muted ? '1' : '0'; el.muted = true; }
     onCleanup(() => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) { /* ignore */ } });
     return el;
   }
@@ -282,7 +283,9 @@
     ol.innerHTML = ''; topic.textContent = '';
     if (!S.ep || !sc) return;
     const cur = loopStep(sc), end = sc.role === 'cliffhanger' || sc.role === 'recap' || sc.type === 'recap' || sc.type === 'score';
-    loopNames(sc).forEach(([name], i) => {
+    // settings.step_rail = false hides the numbered Story / Vote / Answer / Check rail for a chapter (the topic name stays)
+    const showSteps = !(S.ch.settings && S.ch.settings.step_rail === false);
+    if (showSteps) loopNames(sc).forEach(([name], i) => {
       const state = end || i < cur ? 'done' : i === cur ? 'now' : '';
       ol.appendChild(h('li', { class: state },
         h('span', { class: 'num', text: String(i + 1) }), h('span', { class: 'name', text: name }),
@@ -385,8 +388,7 @@
       sc.image ? h('img', { class: 'full', src: sc.image, alt: '' }) : null,
       h('div', { class: 'scrim' }),
       h('div', { class: 'title-block' }, h('p', { class: 'kicker', text: n ? ui.episode + ' ' + n : where }),
-        h('h1', { text: (S.ep && S.ep.title) || sc.title }), h('p', { class: 'sub', text: n ? where : (sc.subtitle || '') })),
-      stepsLine()));
+        h('h1', { text: (S.ep && S.ep.title) || sc.title }), h('p', { class: 'sub', text: n ? where : (sc.subtitle || '') }))));
     const go = () => playAudio(sc.audio, { captions: sc.captions, onend: () => setNext(true, true) });
     go();
     setReplay(sc.audio ? go : null);
@@ -469,6 +471,7 @@
       (sc.lines ? '&lines=' + encodeURIComponent(sc.lines) + '&audio=' + encodeURIComponent('../../' + (sc.audio_dir || 'media/audio/')) : '');
     const f = h('iframe', { class: 'full lab-frame', src, title: sc.title || 'Lab', allow: 'autoplay' });
     screenEl.appendChild(f);
+    f.addEventListener('load', applyMute);
     setReplay(null);
     // a hosted lab (sc.hosted, e.g. a Starling workbench) cannot report that it is finished:
     // Next stays on, and the teacher taps it when the class has done the lab
@@ -1099,7 +1102,7 @@
       const right = sc.type === 'vote' ? sc.options.filter(o => o.correct).map(o => o.text).join(', ') : (sc.options[sc.answer] || {}).text;
       p.appendChild(h('div', { class: 'note' }, h('b', { text: S.ui.right_answer + ': ' }), h('span', { class: 'rich', html: rich(right || '') })));
     }
-    p.appendChild(h('div', { class: 'keys', text: '→ / Space next · ← back · 1-9 choose · R replay · C captions · M map · T teacher · F full screen · H home' + (languages().length > 1 ? ' · L language' : '') }));
+    p.appendChild(h('div', { class: 'keys', text: '→ / Space next · ← back · 1-9 choose · R replay · C captions · U mute · M map · T teacher · F full screen · H home' + (languages().length > 1 ? ' · L language' : '') }));
   }
 
   // ---------------- controls ----------------
@@ -1109,6 +1112,18 @@
     $('#btn-cc').classList.toggle('on', S.captions);
     capEl.hidden = !S.captions || !capEl.textContent;
   }
+  // Mute covers narration, videos and the lab (by message); the choice is kept for the whole lesson
+  function applyMute() {
+    document.querySelectorAll('video,audio').forEach(m => {
+      if (S.muted) { if (m.dataset.was === undefined) m.dataset.was = m.muted ? '1' : '0'; m.muted = true; }
+      else { m.muted = m.dataset.was === '1'; delete m.dataset.was; }
+    });
+    if (currentAudio) currentAudio.muted = S.muted;
+    document.querySelectorAll('iframe').forEach(f => { try { f.contentWindow.postMessage({ lt: 'mute', muted: S.muted }, '*'); } catch (e) { /* ignore */ } });
+    const b = $('#btn-mute');
+    if (b) { b.classList.toggle('on', S.muted); b.textContent = S.muted ? S.ui.menu_unmute : S.ui.menu_mute; }
+  }
+  function toggleMute() { S.muted = !S.muted; store.set('muted', S.muted); applyMute(); }
   function toggleTeacher() {
     S.teacher = !S.teacher;
     drawTeacher(S.ep ? S.ep.screens[S.idx] : null);
@@ -1132,6 +1147,7 @@
   $('#btn-home').addEventListener('click', home);
   $('#btn-replay').addEventListener('click', () => { if (replayFn) replayFn(); });
   $('#btn-cc').addEventListener('click', toggleCaptions);
+  $('#btn-mute').addEventListener('click', toggleMute);
   $('#btn-teacher').addEventListener('click', toggleTeacher);
   $('#btn-map').addEventListener('click', toggleMap);
   $('#btn-full').addEventListener('click', fullscreen);
@@ -1202,6 +1218,7 @@
     else if (/^[1-9]$/.test(k)) { if (S.view && S.view.key) S.view.key(+k); }
     else if (k === 'r' || k === 'R') { if (replayFn) replayFn(); }
     else if (k === 'c' || k === 'C') toggleCaptions();
+    else if (k === 'u' || k === 'U') toggleMute();
     else if (k === 'm' || k === 'M') toggleMap();
     else if (k === 't' || k === 'T') toggleTeacher();
     else if (k === 'f' || k === 'F') fullscreen();
@@ -1243,6 +1260,8 @@
     drawLangButton();
     S.captions = store.get('captions', !(ch.settings && ch.settings.captions === false));
     $('#btn-cc').classList.toggle('on', S.captions);
+    S.muted = store.get('muted', false);
+    applyMute();
     document.title = ch.chapter.title + ' · Living Textbook';
     if (ch.language) document.documentElement.lang = ch.language;
     const q = new URLSearchParams(location.search);

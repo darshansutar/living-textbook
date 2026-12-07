@@ -227,7 +227,7 @@
     dropAt = at;
     dropG = null; dropEl.classList.remove("slot"); dropEl.style.width = dropEl.style.height = dropEl.style.margin = "";
     dropEl.hidden = !at;
-    dropEl.classList.remove("over", "good");
+    dropEl.classList.remove("over", "good", "quiet");
     dropEl.querySelector("span").textContent = label || "";
     placeDrop();
   }
@@ -532,6 +532,7 @@
     if (task.chips) setChips(task.chips);
     else if (taskIndex === 0) setChips(s.chips);
     setBubble(task.say);
+    if (task.sort) return askSort(task);
     if (task.choices) return askChoices(task);
     say(task.say);
     if (task.toggles) return phoneToggles(task);
@@ -541,17 +542,15 @@
 
   function askTap(task) {
     $("hint").hidden = false;
-    $("hintText").textContent = task.hint;
+    $("hintText").textContent = "";   // Living Textbook: no hint and no marker until the learner presses Hint
     $("showme").hidden = false;
     var ids = {};
     ids[task.tap] = "ok";
     (task.alsoOk || []).forEach(function (id) { ids[id] = "ok"; });
     Object.keys(task.wrong || {}).forEach(function (id) { ids[id] = "wrong"; });
-    glow([task.glow || task.tap]);
         var misses = 0;
     // Living Textbook: the pointing hand lands after 6 idle seconds, after a wrong tap, or on Show me
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(function () { pointAt(task.tap); }, 6000);
     var tagText = String(task.tap).indexOf("sw-") === 0 ? "OFF" : "Unsafe";
     var dragHint = false ? (tagText === "OFF" ? "Drag the red OFF tag onto the switch." : "Drag the red flag onto the part.") : null;
     if (false) {   // drag is only used on the signs step
@@ -578,7 +577,7 @@
         function () {},
         function (x, y) {
           var id = dropAtPoint(x, y);
-          if (!id) { setFeedback("miss", fill(UI.notThat, { hint: task.hint.replace(/^Tap/, "Drag the tag onto") })); pointAt(task.tap); return "none"; }
+          if (!id) { setFeedback("miss", fill(UI.notThat, { hint: "" })); return "none"; }
           if (ids[id] === "ok") { succeed(task, task.ok); return "ok"; }
           want.onHit(id);
           return "no";
@@ -590,12 +589,83 @@
       onHit: function (id) {
         if (id && ids[id] === "ok") return succeed(task, task.ok);
         misses++;
-        pointAt(task.tap);
         if (id && task.wrong && task.wrong[id]) return miss(task.wrong[id]);
         if (task.miss) { setFeedback("miss", task.miss.say); say(task.miss.say); return; }
-        setFeedback("miss", fill(UI.notThat, { hint: task.hint }));
+        setFeedback("miss", fill(UI.notThat, { hint: "" }));
       },
     };
+  }
+
+  var hintSort = function () {};
+  /* ---------- Living Textbook: drag each word onto the coloured sign it names (words only, no pictures) ---------- */
+  function askSort(task) {
+    var box = $("choices");
+    box.hidden = false; box.classList.remove("pics", "phone");
+    var tip = document.createElement("p");
+    tip.className = "dragtip";
+    tip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + (task.dragTip || "Drag each word onto the sign it names") + '</span>';
+    box.appendChild(tip);
+    $("hint").hidden = false; $("hintText").textContent = ""; $("showme").hidden = false;
+    var left = task.sort.length, items = [];
+    function signAt(x, y) {
+      var hits = document.elementsFromPoint(x, y);
+      for (var i = 0; i < hits.length; i++) { var h = hits[i].closest && hits[i].closest(".sg[data-kind]"); if (h) return h; }
+      var best = null, bd = 30;
+      [].forEach.call(svg.querySelectorAll(".sg[data-kind]"), function (g) { var d = distTo(g.getBoundingClientRect(), x, y); if (d < bd) { bd = d; best = g; } });
+      return best;
+    }
+    function over(x, y) {
+      [].forEach.call(svg.querySelectorAll("[data-over]"), function (g) { g.removeAttribute("data-over"); });
+      var g = x > -999 ? signAt(x, y) : null;
+      if (g && !g.hasAttribute("data-done")) g.setAttribute("data-over", "");
+    }
+    task.sort.forEach(function (it) {
+      var card = document.createElement("div");
+      card.className = "choice draggable wordcard";
+      var pick = document.createElement("button");
+      pick.type = "button"; pick.className = "pick";
+      var words = document.createElement("span");
+      words.className = "words"; words.textContent = it.text;
+      pick.appendChild(words);
+      card.appendChild(pick);
+      var rec = { it: it, card: card, pick: pick, done: false };
+      items.push(rec);
+      makeDraggable(pick, function () { return !rec.done; }, over, function (x, y) {
+        var g = signAt(x, y);
+        if (!g || g.hasAttribute("data-done")) { setFeedback("miss", task.dropHint || "Drop the word on one of the signs on the board."); return "none"; }
+        var kind = g.getAttribute("data-kind");
+        if (kind === it.id) {
+          rec.done = true; pick.disabled = true; card.classList.add("right");
+          svg.querySelectorAll("[data-pick]").forEach(function (e) { e.removeAttribute("data-pick"); });
+          card.classList.remove("hinted");
+          run(it.do);
+          left--;
+          if (left > 0) { setFeedback("good", it.say || ""); }
+          else { succeed(task, task.ok); }
+          return "ok";
+        }
+        run(["flash:sg-" + kind]);
+        setFeedback("miss", task.wrong || "Not quite. Look at the shape and the colour of that sign.");
+        say(task.wrong || "Not quite. Look at the shape and the colour of that sign.");
+        logMistake(it.remember || ("Matched " + it.text + " to the wrong sign"));
+        return "no";
+      }, task.dragHint || "Drag the word onto a sign.", function () {
+        var g = document.createElement("div"); g.className = "choice dragcard";
+        var wd = document.createElement("div"); wd.className = "dragwords"; wd.textContent = it.text; g.appendChild(wd);
+        return g;
+      }, card);
+      box.appendChild(card);
+    });
+    hintSort = function () {
+      var next = items.filter(function (r) { return !r.done; })[0];
+      if (!next) return;
+      svg.querySelectorAll("[data-pick]").forEach(function (e) { e.removeAttribute("data-pick"); });
+      items.forEach(function (r) { r.card.classList.toggle("hinted", r === next); });
+      var g = svg.querySelector('.sg[data-kind="' + next.it.id + '"]');
+      if (g) g.setAttribute("data-pick", "");
+      $("hintText").textContent = next.it.hint || "";
+    };
+    replay = function () { speak(task.say); };
   }
 
   function askChoices(task) {
@@ -774,7 +844,7 @@
       b.setAttribute("aria-checked", t.on ? "true" : "false");
       if (t.id === task.tap) b.classList.add("glowing");
       b.addEventListener("click", function () {
-        if (t.id !== task.tap) { setFeedback("miss", fill(UI.notThat, { hint: task.hint })); return; }
+        if (t.id !== task.tap) { setFeedback("miss", fill(UI.notThat, { hint: "" })); return; }
         b.classList.add("on");
         b.classList.remove("glowing");
         b.setAttribute("aria-checked", "true");
@@ -786,7 +856,11 @@
 
   $("showme").addEventListener("click", function () {
     var task = chapter() && stepIndex >= 0 && chapter().steps[stepIndex].tasks[taskIndex];
-    if (task && task.tap) pointAt(task.tap);
+    if (!task) return;
+    if (task.sort) { hintSort(); return; }
+    $("hintText").textContent = task.hint || "";
+    dropEl.classList.remove("quiet");
+    if (task.tap) { glow(task.glows || [task.glow || task.tap]); pointAt(task.tap); }
   });
 
   /* ---------- screens ---------- */

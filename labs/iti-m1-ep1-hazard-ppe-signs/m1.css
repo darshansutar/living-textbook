@@ -131,3 +131,12 @@ svg[data-focus] .haz:not([data-lit]) { opacity: 0; }
   background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / .45rem .47rem; }
 .choice.demoing .pick { box-shadow: 0 0 0 3px var(--primary); }
 .dragdemo svg { width: 2.6rem; height: 2.6rem; margin: -.4rem 0 0 -.9rem; filter: drop-shadow(0 .3rem .4rem rgb(0 0 0 / 60%)); }
+
+/* Living Textbook: hint and marker only when the learner presses Hint */
+#hintText:empty { display: none; }
+#hint { justify-content: flex-start; }
+.droprg.quiet { opacity: 0; }
+.choice.hinted .pick { box-shadow: 0 0 0 2px var(--primary), 0 0 14px var(--primary); }
+.sg[data-over] { filter: drop-shadow(0 0 7px rgba(255, 255, 255, .55)); }
+.choice.wordcard .pick .words { font-size: 1.15rem; font-weight: 600; padding: .5rem .2rem; display: block; }
+.choice.wordcard.right { opacity: .45; }
