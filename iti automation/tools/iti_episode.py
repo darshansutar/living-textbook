@@ -217,7 +217,7 @@ def cmd_panel(a):
         n = Path(r).name
         if r in style: return 'style'
         if n.startswith('char_'): return 'identity of ' + (names[who.index(ALIAS.get(Path(r).stem[5:], Path(r).stem[5:]))] if names and ALIAS.get(Path(r).stem[5:], Path(r).stem[5:]) in who and who.index(ALIAS.get(Path(r).stem[5:], Path(r).stem[5:])) < len(names) else 'one person')
-        if n.startswith('env_'): return 'the scene master: same place, machine, switch, wall and light'
+        if n.startswith('env_'): return 'the scene master: same place, objects, wall, floor and light (add nothing that is not in it)'
         if n.startswith('props_'): return 'the props'
         if r.startswith('visuals/panels/'): return 'the panel to repair, keep what is correct'
         return 'reference'

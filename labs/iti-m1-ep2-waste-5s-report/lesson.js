@@ -99,7 +99,7 @@ window.WORKBENCH = {
        },
        {
         "say": "Which waste picture should you put in the sky blue bin?",
-        "hint": "Drag the right waste picture onto the glowing bin.",
+        "hint": "The answer: drag the electrical scrap picture onto the glowing sky blue bin.",
         "dropAt": "bin-sky",
         "dropLabel": "Drop your waste picture here",
         "dragTip": "You drag and drop in this step.",
@@ -169,7 +169,7 @@ window.WORKBENCH = {
        },
        {
         "say": "Which waste picture should you put in the blue bin?",
-        "hint": "Drag the right waste picture onto the glowing bin.",
+        "hint": "The answer: drag the paper picture onto the glowing blue bin.",
         "dropAt": "bin-blue",
         "dropLabel": "Drop your waste picture here",
         "dragTip": "You drag and drop in this step.",
@@ -239,7 +239,7 @@ window.WORKBENCH = {
        },
        {
         "say": "Which waste picture should you put in the green bin?",
-        "hint": "Drag the right waste picture onto the glowing bin.",
+        "hint": "The answer: drag the glass bottle picture onto the glowing green bin.",
         "dropAt": "bin-green",
         "dropLabel": "Drop your waste picture here",
         "dragTip": "You drag and drop in this step.",
@@ -309,7 +309,7 @@ window.WORKBENCH = {
        },
        {
         "say": "Which waste picture should you put in the black bin?",
-        "hint": "Drag the right waste picture onto the glowing bin.",
+        "hint": "The answer: drag the food scraps picture onto the glowing black bin.",
         "dropAt": "bin-black",
         "dropLabel": "Drop your waste picture here",
         "dragTip": "You drag and drop in this step.",
@@ -379,7 +379,7 @@ window.WORKBENCH = {
        },
        {
         "say": "Which waste picture should you put in the red bin?",
-        "hint": "Drag the right waste picture onto the glowing bin.",
+        "hint": "The answer: drag the metal scrap picture onto the glowing red bin.",
         "dropAt": "bin-red",
         "dropLabel": "Drop your waste picture here",
         "dragTip": "You drag and drop in this step.",
@@ -449,7 +449,7 @@ window.WORKBENCH = {
        },
        {
         "say": "Which waste picture should you put in the yellow bin?",
-        "hint": "Drag the right waste picture onto the glowing bin.",
+        "hint": "The answer: drag the plastic bottle picture onto the glowing yellow bin.",
         "dropAt": "bin-yellow",
         "dropLabel": "Drop your waste picture here",
         "dragTip": "You drag and drop in this step.",
