@@ -175,6 +175,14 @@ def cast_key(cast, w):
             return k
     return w.capitalize()
 
+def panel_dir(shot_id, plan=None):
+    """Panels live in visuals/panels/<episode>/ : E3_* -> e3, S1A/S1B/BA/BB -> e1, S101/S102/S8xx/S9xx -> e2."""
+    import re as _re
+    if plan and plan.get('panel_dir_per_episode'): return plan['episode']
+    if shot_id.startswith('E3_'): return 'e3'
+    if _re.match(r'(S1A|S1B|BA|BB)_', shot_id): return 'e1'
+    return 'e2'
+
 
 def cmd_panel(a):
     st = load(a.project, a.ep)
@@ -206,7 +214,9 @@ def cmd_panel(a):
     ALIAS = plan.get('aliases', {})
     who = [ALIAS.get(w, w) for w in who]
     names = shot.get('people') if 'people' in shot else [cast_key(cast, w) for w in who]
-    if not names:
+    if shot.get('people_mode') == 'hands':
+        people = f"People: only the bare hands of {shot.get('hands_of', 'a trainee')} enter the frame, cropped at the wrists by the frame edge; no arms, sleeves, face or body."
+    elif not names:
         people = 'People: zero people in this picture.'
     else:
         desc = '; '.join(f"{n} ({cast.get(n, '')})" if cast.get(n) else n for n in names)
@@ -225,16 +235,21 @@ def cmd_panel(a):
     cab = {'intact': 'The black machine cable is intact everywhere it is visible.',
            'cut': 'The black floor cable has a clear break with cracked rubber and bare copper at two separated ends, just right of the plinth, as in the props sheet.',
            'not visible': ''}.get(shot.get('cable'), '')
-    must = ' '.join(shot.get('must_show', []))
-    first = shot['action'].rstrip('.')
-    txt = (f"Save the picture as visuals/panels/{shot['id']}.png (1536x1024). Attached images, in order: {reflist}. "
-           + (f"Hand-painted storybook illustration exactly in the style of image 1. " if style else '')
-           + f"{sizes[shot['size']].capitalize()} of {shot['subject']}, {shot['angle']} angle. "
-           + (cab + ' ' if cab else '') + (must + ' ' if must else '')
-           + f"Screen direction as in the scene master: {scene['axis']} "
-           + people + f" Draw the first moment of this action: {first}. "
-           "No text, letters or digits anywhere. Exactly two hands per person. "
-           "Keep every head, hand and key object inside the middle horizontal band of the picture (the top and bottom 17% may be cropped). "
+    # Science LT formula (sci7-ch10-plants/prompts/build_panel_requests.py): header + description + People + first moment + closing sentences.
+    # No scene axis, no compass text, no extra rule blocks. must_show is used ONLY for a repair (exact edit).
+    first = shot.get('action_full', shot['action']).rstrip('.')
+    desc_line = shot.get('description') or f"{sizes[shot['size']].capitalize()} of {shot['subject']}"
+    rep = (' ' + ' '.join(shot.get('must_show', []))) if shot.get('repair_from') else ''
+    head = (f"You are the storyboard-picture step of the Living Textbook workflow ({plan.get('module_label', 'ITI Fitter Module 1')}), following the Starling image-pack-generator skill. "
+            "Use your native image generation tool. Codex generates only: do not approve output, do not edit other files, do not operate desktop applications.\n\n"
+            "Every picture: FULL COLOUR, the same painterly illustration style as the attached colour assets (style reference = rendering style only, never draw its people); "
+            "1536x1024 landscape, edge to edge; NO text, letters, digits, labels, captions, borders, arrows or motion marks anywhere; "
+            f"characters exactly match their character sheets (face, hair, clothes, proportions); environment exactly matches its clean scene master "
+            f"(same place, geometry, light from {plan.get('light', 'the upper left')}); objects keep the same size and design from picture to picture; "
+            "nothing floats - everything rests on a surface or is firmly held.\n\n")
+    txt = (head + f"Save the result at exactly visuals/panels/{panel_dir(shot['id'], plan)}/{shot['id']}.png (PNG). Attached images, in order: {reflist}.\n\n"
+           + f"{desc_line.rstrip('.')}. " + (cab + ' ' if cab else '') + people + f" Draw the first moment of this action: {first}.{rep} "
+           "Keep every important subject inside the middle horizontal band of the picture (the top and bottom fifth may be cropped). "
            "Physically plausible scale, contact and support; hands grip objects firmly; objects keep their real size.")
     (P / 'prompts').mkdir(exist_ok=True)
     rel = f"prompts/panel_{shot['id']}.md"
@@ -247,7 +262,7 @@ def cmd_panel(a):
         if cur and cur.get('status') == 'redo':
             st['panels'][a.shot]['redos'] = cur.get('redos', 0) + 1
         save(a.project, a.ep, st)
-        print('STOP: inspect visuals/panels/%s.png, then run verdict. Do not start another panel.' % shot['id'])
+        print('STOP: inspect visuals/panels/%s/%s.png, then run verdict. Do not start another panel.' % (panel_dir(shot['id'], plan), shot['id']))
         sys.exit(rc)
     save(a.project, a.ep, st)
 

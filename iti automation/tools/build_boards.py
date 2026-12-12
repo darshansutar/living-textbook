@@ -2,7 +2,7 @@
 
     python build_boards.py <project> [--plan shot_plan.json] [--types STORY,ENDING]
 
-Needs visuals/panels/<shot id>.png for every shot. If episode_state_<ep>.json exists, every panel must have
+Needs visuals/panels/<episode>/<shot id>.png for every shot. If episode_state_<ep>.json exists, every panel must have
 verdict 'ok'. Boards go to storyboards/<clip>_board_full.png, specs to visuals/boards/<clip>.board.json.
 Caption: SHOT n | start-end s | CAMERA | ACTION (storyboard.py draws it).
 """
@@ -11,6 +11,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SB = ROOT / 'starling' / 'pipeline' / 'storyboard.py'
+
+def panel_dir(shot_id, plan=None):
+    """Panels live in visuals/panels/<episode>/ : E3_* -> e3, S1A/S1B/BA/BB -> e1, S101/S102/S8xx/S9xx -> e2."""
+    import re as _re
+    if plan and plan.get('panel_dir_per_episode'): return plan['episode']
+    if shot_id.startswith('E3_'): return 'e3'
+    if _re.match(r'(S1A|S1B|BA|BB)_', shot_id): return 'e1'
+    return 'e2'
 
 
 def main():
@@ -34,7 +42,7 @@ def main():
     for sc in plan['scenes']:
         for cl in sc['clips']:
             for s in cl['shots']:
-                img = P / 'visuals' / 'panels' / f"{s['id']}.png"
+                img = P / 'visuals' / 'panels' / panel_dir(s['id'], plan) / f"{s['id']}.png"
                 if not img.exists():
                     print('MISSING panel', img); bad += 1
                 if st and st.get(s['id'], {}).get('status') != 'ok':
@@ -43,11 +51,12 @@ def main():
         sys.exit('fix the panels first')
     for sc in plan['scenes']:
         for cl in sc['clips']:
-            spec = {'out': f"storyboards/{cl['id']}_board_full.png",
-                    'shots': [{'shot': i + 1, 'image': f"visuals/panels/{s['id']}.png", 'start': float(s['start']),
+            pre = (ep + '_') if plan.get('panel_dir_per_episode') else ''
+            spec = {'out': f"storyboards/{pre}{cl['id']}_board_full.png",
+                    'shots': [{'shot': i + 1, 'image': f"visuals/panels/{panel_dir(s['id'], plan)}/{s['id']}.png", 'start': float(s['start']),
                                'end': float(s['end']), 'camera': s['camera'], 'action': s['action']}
                               for i, s in enumerate(cl['shots'])]}
-            sp = P / 'visuals' / 'boards' / f"{cl['id']}.board.json"
+            sp = P / 'visuals' / 'boards' / f"{pre}{cl['id']}.board.json"
             sp.write_text(json.dumps(spec, indent=1))
             compose_full(spec, P)
             print(cl['id'], 'full-frame board', spec['out'])
